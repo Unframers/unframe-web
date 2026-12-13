@@ -1,0 +1,11 @@
+engine/.venv/
+engine/build/
+engine/dist/
+engine/*.egg-info/
+**/__pycache__/
+.pytest_cache/
+app/node_modules/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/gen/
+.devdata/

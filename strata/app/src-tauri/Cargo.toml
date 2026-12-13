@@ -1,0 +1,27 @@
+[package]
+name = "strata"
+version = "0.1.0"
+description = "STRATA — local-first music intelligence and DJ set composition"
+edition = "2021"
+rust-version = "1.77"
+publish = false
+
+[lib]
+name = "strata_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+getrandom = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
