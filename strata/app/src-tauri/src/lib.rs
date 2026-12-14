@@ -58,17 +58,27 @@ fn engine_command(app: &tauri::AppHandle) -> Result<Command, String> {
         }
     }
     let engine_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../engine");
+    let engine_dir = engine_dir.canonicalize().unwrap_or(engine_dir);
     let py = if cfg!(windows) {
         engine_dir.join(".venv/Scripts/python.exe")
     } else {
         engine_dir.join(".venv/bin/python")
     };
     if py.exists() {
-        let mut c = Command::new(py);
+        eprintln!("[strata] dev engine: {} -m strata_engine", py.display());
+        let mut c = Command::new(&py);
         c.arg("-m").arg("strata_engine").current_dir(&engine_dir);
+        // A stray PYTHONHOME/PYTHONPATH from the user's shell makes the venv load the wrong
+        // standard library ("No module named 'encodings'"). The venv must be self-contained.
+        for var in ["PYTHONHOME", "PYTHONPATH", "PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__"] {
+            c.env_remove(var);
+        }
         return Ok(c);
     }
-    Err("Analysis engine not found. Build it (engine/README) or set STRATA_ENGINE_CMD.".into())
+    Err(format!(
+        "Analysis engine not found at {}. Create it: cd engine && python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]'",
+        py.display()
+    ))
 }
 
 fn spawn_engine(app: &tauri::AppHandle, state: &Shared) -> Result<(), String> {
@@ -137,7 +147,12 @@ fn supervise(app: tauri::AppHandle, state: Shared) {
             if exited {
                 restarts.retain(|t| t.elapsed() < Duration::from_secs(300));
                 if restarts.len() >= 3 {
-                    eprintln!("engine keeps crashing; giving up");
+                    eprintln!(
+                        "engine keeps crashing; giving up.\n\
+                         In development this almost always means engine/.venv is broken \
+                         (e.g. its Homebrew Python was upgraded or removed). Recreate it:\n  \
+                         cd strata/engine && rm -rf .venv && python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]'"
+                    );
                     return;
                 }
                 restarts.push(Instant::now());
