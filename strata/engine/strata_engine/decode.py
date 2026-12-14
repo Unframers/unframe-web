@@ -32,6 +32,12 @@ def ffmpeg_path() -> str:
         if cand.exists():
             return str(cand)
     found = shutil.which("ffmpeg")
+    if not found and sys.platform == "darwin":
+        # Apps started from Finder get launchd's minimal PATH, which lacks Homebrew/MacPorts.
+        for cand in ("/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/opt/local/bin/ffmpeg"):
+            if Path(cand).exists():
+                found = cand
+                break
     if not found:
         raise DecodeError("FFmpeg not found. Set STRATA_FFMPEG or install ffmpeg.")
     return found

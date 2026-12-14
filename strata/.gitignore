@@ -9,3 +9,5 @@ app/dist/
 app/src-tauri/target/
 app/src-tauri/gen/
 .devdata/
+build.log
+engine/.buildvenv/

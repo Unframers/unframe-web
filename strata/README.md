@@ -93,6 +93,17 @@ cd ../app && npm run build && npx vite preview --port 4173 &
 DEMO_MUSIC=~/strata-demo-music node e2e/workflow.cjs   # needs Playwright + Chromium
 ```
 
+## Install on your own Mac (no Terminal afterwards)
+
+Once the prerequisites above are installed, double-click **`Build STRATA.command`** in
+Finder. It builds the engine and app, installs `STRATA.app` in `/Applications` and opens it.
+From then on, launch STRATA from Launchpad, Spotlight or the Dock like any app. Run the
+script again after pulling updates. If a build fails, a dialog appears and the full output
+is in `build.log`. The engine's runtime log is in
+`~/Library/Application Support/audio.strata.app/engine.log`.
+
+This build is for your own machine only: it is unsigned, so it can't be distributed.
+
 ## Release build (macOS)
 
 ```bash

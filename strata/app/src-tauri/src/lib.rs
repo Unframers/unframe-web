@@ -91,8 +91,14 @@ fn spawn_engine(app: &tauri::AppHandle, state: &Shared) -> Result<(), String> {
         .arg("--watch-stdin")
         .env("STRATA_TOKEN", &token) // via env, never argv: argv is visible to other processes
         .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::inherit());
+        .stdout(Stdio::piped());
+    if cfg!(debug_assertions) {
+        cmd.stderr(Stdio::inherit());
+    } else {
+        // Launched from Finder there is no terminal: keep the engine's errors in a file.
+        let log = std::fs::OpenOptions::new().create(true).append(true).open(data_dir.join("engine.log"));
+        cmd.stderr(log.map(Stdio::from).unwrap_or_else(|_| Stdio::null()));
+    }
     if cfg!(debug_assertions) {
         cmd.arg("--dev");
     }

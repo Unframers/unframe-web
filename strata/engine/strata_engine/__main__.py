@@ -37,7 +37,13 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--dev", action="store_true", help="allow the Vite dev origin and enable /api/docs")
     ap.add_argument("--watch-stdin", action="store_true", help="exit when stdin closes (parent died)")
+    ap.add_argument("--version", action="store_true", help="import the analysis stack, print the version, exit")
     args = ap.parse_args(argv)
+    if args.version:
+        from . import __version__
+        from .analysis import pipeline  # noqa: F401  (fails loudly if the frozen bundle is incomplete)
+        print(f"strata-engine {__version__} (analyzer {pipeline.ANALYZER_VERSION})")
+        return
 
     import uvicorn
 

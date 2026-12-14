@@ -15,12 +15,12 @@ export const isTauri = (): boolean => typeof window !== "undefined" && "__TAURI_
 export async function discoverEngine(): Promise<EngineInfo> {
   if (isTauri()) {
     const { invoke } = await import("@tauri-apps/api/core");
-    for (let attempt = 0; attempt < 100; attempt++) {
+    for (let attempt = 0; attempt < 600; attempt++) {
       const info = await invoke<EngineInfo | null>("engine_info");
       if (info) return info;
       await new Promise((r) => setTimeout(r, 150));
     }
-    throw new Error("The analysis engine did not start. See Settings → Diagnostics.");
+    throw new Error("The analysis engine did not start. Its log is engine.log in ~/Library/Application Support/audio.strata.app/.");
   }
   const qs = new URLSearchParams(window.location.search);
   const baseUrl = qs.get("engine") ?? import.meta.env.VITE_ENGINE_URL ?? "http://127.0.0.1:8765";
